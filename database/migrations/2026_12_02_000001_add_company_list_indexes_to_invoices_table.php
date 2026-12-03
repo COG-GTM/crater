@@ -28,13 +28,15 @@ class AddCompanyListIndexesToInvoicesTable extends Migration
     {
         // InnoDB drops the implicit index behind invoices_company_id_foreign once a
         // composite index can serve the foreign key, so restore it before dropping.
-        $indexes = Schema::getConnection()->getDoctrineSchemaManager()->listTableIndexes('invoices');
+        if (Schema::getConnection()->getDriverName() === 'mysql') {
+            $indexes = Schema::getConnection()->getDoctrineSchemaManager()->listTableIndexes('invoices');
 
-        Schema::table('invoices', function (Blueprint $table) use ($indexes) {
             if (! isset($indexes['invoices_company_id_foreign'])) {
-                $table->index('company_id', 'invoices_company_id_foreign');
+                Schema::table('invoices', function (Blueprint $table) {
+                    $table->index('company_id', 'invoices_company_id_foreign');
+                });
             }
-        });
+        }
 
         Schema::table('invoices', function (Blueprint $table) {
             $table->dropIndex(['company_id', 'created_at']);
