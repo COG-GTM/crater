@@ -17,6 +17,18 @@ class AddCompanyListIndexesToInvoicesTable extends Migration
             $table->index(['company_id', 'created_at']);
             $table->index(['company_id', 'customer_id']);
         });
+
+        // After a rollback, invoices_company_id_foreign is an explicit index that
+        // InnoDB keeps; the composite indexes already serve the foreign key.
+        if (Schema::getConnection()->getDriverName() === 'mysql') {
+            $indexes = Schema::getConnection()->getDoctrineSchemaManager()->listTableIndexes('invoices');
+
+            if (isset($indexes['invoices_company_id_foreign'])) {
+                Schema::table('invoices', function (Blueprint $table) {
+                    $table->dropIndex('invoices_company_id_foreign');
+                });
+            }
+        }
     }
 
     /**
