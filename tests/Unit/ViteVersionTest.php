@@ -21,7 +21,7 @@ $isPatchedVite = function (string $version): bool {
 test('yarn.lock resolves vite to a release patched for CVE-2025-31125', function () use ($isPatchedVite) {
     $lock = file_get_contents(base_path('yarn.lock'));
 
-    preg_match_all('/^"?vite@[^\n]*:\n\s+version "([^"]+)"/m', $lock, $matches);
+    preg_match_all('/^"?vite@[^\r\n]*:\r?\n\s+version "([^"]+)"/m', $lock, $matches);
 
     expect($matches[1])->not->toBeEmpty();
 
