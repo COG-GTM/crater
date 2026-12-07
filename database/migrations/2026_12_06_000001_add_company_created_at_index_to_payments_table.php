@@ -14,18 +14,17 @@ class AddCompanyCreatedAtIndexToPaymentsTable extends Migration
      */
     public function up()
     {
-        $indexes = $this->mysqlIndexNames();
-
         // MySQL DDL is not transactional, so a failed run can leave the index behind.
-        if (! $indexes->contains('payments_company_id_created_at_index')) {
+        if (! $this->mysqlIndexNames()->contains('payments_company_id_created_at_index')) {
             Schema::table('payments', function (Blueprint $table) {
                 $table->index(['company_id', 'created_at']);
             });
         }
 
         // After a rollback, payments_company_id_foreign is an explicit index that
-        // InnoDB keeps; the composite index already serves the foreign key.
-        if ($indexes->contains('payments_company_id_foreign')) {
+        // InnoDB keeps; the composite index already serves the foreign key. On a
+        // fresh schema InnoDB has already dropped its implicit index, so list again.
+        if ($this->mysqlIndexNames()->contains('payments_company_id_foreign')) {
             Schema::table('payments', function (Blueprint $table) {
                 $table->dropIndex('payments_company_id_foreign');
             });
