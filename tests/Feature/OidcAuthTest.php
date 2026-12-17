@@ -129,12 +129,3 @@ test('does not cache a malformed JWKS response', function () {
 
     expect(Cache::has($key))->toBeFalse();
 });
-
-test('rejects a custom email claim without email_verified', function () {
-    config(['oidc.email_claim' => 'preferred_username']);
-
-    getJson('/api/v1/bootstrap', ['Authorization' => 'Bearer '.oidc_token(oidc_claims([
-        'preferred_username' => User::find(1)->email,
-        'email_verified' => null,
-    ]))])->assertUnauthorized();
-});

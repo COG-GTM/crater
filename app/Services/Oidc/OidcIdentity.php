@@ -38,8 +38,7 @@ class OidcIdentity
             return null;
         }
 
-        $email_claim = config('oidc.email_claim', 'email');
-        $email = $claims->{$email_claim} ?? null;
+        $email = $claims->email ?? null;
         $email_verified = $claims->email_verified ?? false;
 
         if (! is_string($email) || $email === '' || $email_verified !== true) {

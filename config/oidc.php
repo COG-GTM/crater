@@ -19,8 +19,6 @@ return [
 
     'client_secret' => env('OIDC_CLIENT_SECRET'),
 
-    'email_claim' => env('OIDC_EMAIL_CLAIM', 'email'),
-
     'leeway' => (int) env('OIDC_LEEWAY', 60),
 
     'cache_ttl' => (int) env('OIDC_CACHE_TTL', 3600),
