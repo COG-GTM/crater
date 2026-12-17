@@ -1,16 +1,16 @@
 import Vue, { VNode } from 'vue';
 
 declare class BaseMultiselect extends Vue {
-    modelValue?: any;
-    value?: any;
+    modelValue?: unknown;
+    value?: unknown;
     mode: 'single' | 'multiple' | 'tags';
-    options?: any[];
+    options?: unknown[];
     searchable?: boolean;
     valueProp?: string;
     trackBy?: string;
     label?: string;
     placeholder?: string | null;
-    multipleLabel?: any; // Function
+    multipleLabel?: (value: unknown[]) => string;
     disabled?: boolean;
     max?: number;
     limit?: number;
@@ -48,10 +48,10 @@ declare class BaseMultiselect extends Vue {
     groupSelect: boolean;
     inputType: string;
 
-    $emit(eventName: 'change', e: { originalEvent: Event, value: any }): this;
-    $emit(eventName: 'select', e: { originalEvent: Event, value: any, option: any }): this;
-    $emit(eventName: 'deselect', e: { originalEvent: Event, value: any, option: any }): this;
-    $emit(eventName: 'remove', e: { originalEvent: Event, value: any, option: any }): this;
+    $emit(eventName: 'change', e: { originalEvent: Event, value: unknown }): this;
+    $emit(eventName: 'select', e: { originalEvent: Event, value: unknown, option: unknown }): this;
+    $emit(eventName: 'deselect', e: { originalEvent: Event, value: unknown, option: unknown }): this;
+    $emit(eventName: 'remove', e: { originalEvent: Event, value: unknown, option: unknown }): this;
     $emit(eventName: 'search-change', e: { originalEvent: Event, query: string }): this;
     $emit(eventName: 'tag', e: { originalEvent: Event, query: string }): this;
     $emit(eventName: 'paste', e: { originalEvent: Event }): this;
