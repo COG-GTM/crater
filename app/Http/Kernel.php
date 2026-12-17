@@ -57,7 +57,6 @@ class Kernel extends HttpKernel
     protected $routeMiddleware = [
         'auth' => \Crater\Http\Middleware\Authenticate::class,
         'bouncer' => \Crater\Http\Middleware\ScopeBouncer::class,
-        'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'bindings' => \Illuminate\Routing\Middleware\SubstituteBindings::class,
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'guest' => \Crater\Http\Middleware\RedirectIfAuthenticated::class,

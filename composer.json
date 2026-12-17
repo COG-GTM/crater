@@ -20,6 +20,7 @@
     "innocenzi/laravel-vite": "^0.1.1",
     "intervention/image": "^2.3",
     "jasonmccreary/laravel-test-assertions": "^2.0",
+    "jumbojett/openid-connect-php": "^1.0",
     "laravel/framework": "^8.0",
     "laravel/helpers": "^1.1",
     "laravel/sanctum": "^2.6",

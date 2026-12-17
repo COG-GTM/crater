@@ -2,7 +2,6 @@
 
 namespace Crater\Http\Middleware;
 
-use Auth;
 use Closure;
 
 class AdminMiddleware
@@ -17,7 +16,9 @@ class AdminMiddleware
      */
     public function handle($request, Closure $next, $guard = null)
     {
-        if (Auth::guard($guard)->guest() || ! Auth::user()->isSuperAdminOrAdmin()) {
+        $user = $request->user('oidc') ?? $request->user($guard);
+
+        if (! $user || ! $user->isSuperAdminOrAdmin()) {
             if ($request->ajax() || $request->wantsJson()) {
                 return response('Unauthorized.', 401);
             } else {

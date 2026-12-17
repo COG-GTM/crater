@@ -99,7 +99,7 @@ class CompanyController extends Controller
      */
     public function uploadAvatar(AvatarRequest $request)
     {
-        $user = auth()->user();
+        $user = $request->user('oidc') ?? $request->user();
 
         if (isset($request->is_admin_avatar_removed) && (bool) $request->is_admin_avatar_removed) {
             $user->clearMediaCollection('admin_avatar');

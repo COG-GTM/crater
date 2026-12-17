@@ -47,6 +47,11 @@ return [
             'hash' => false,
         ],
 
+        'oidc' => [
+            'driver' => 'oidc',
+            'provider' => 'users',
+        ],
+
         'customer' => [
             'driver' => 'session',
             'provider' => 'customers',
