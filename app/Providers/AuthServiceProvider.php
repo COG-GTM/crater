@@ -17,8 +17,10 @@ use Crater\Policies\RecurringInvoicePolicy;
 use Crater\Policies\ReportPolicy;
 use Crater\Policies\SettingsPolicy;
 use Crater\Policies\UserPolicy;
+use Crater\Services\Oidc\OidcIdentity;
 use Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Auth;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -53,6 +55,8 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
+
+        Auth::viaRequest('oidc', [OidcIdentity::class, 'fromRequest']);
 
         Gate::define('create company', [CompanyPolicy::class, 'create']);
         Gate::define('transfer company ownership', [CompanyPolicy::class, 'transferOwnership']);

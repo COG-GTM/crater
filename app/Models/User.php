@@ -76,15 +76,6 @@ class User extends Authenticatable implements HasMedia
         return ($this->role == 'super admin') || ($this->role == 'admin');
     }
 
-    public static function login($request)
-    {
-        $remember = $request->remember;
-        $email = $request->email;
-        $password = $request->password;
-
-        return (\Auth::attempt(['email' => $email, 'password' => $password], $remember));
-    }
-
     public function getFormattedCreatedAtAttribute($value)
     {
         $dateFormat = CompanySetting::getSetting('carbon_date_format', request()->header('company'));

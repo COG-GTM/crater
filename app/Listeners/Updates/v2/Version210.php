@@ -55,7 +55,7 @@ class Version210 extends Listener
             CompanySetting::setSetting(
                 $key,
                 $value,
-                auth()->user()->company->id
+                (request()->user('oidc') ?? request()->user())->company->id
             );
         }
     }
