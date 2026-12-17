@@ -40,7 +40,7 @@ class OidcIdentity
 
         $email_claim = config('oidc.email_claim', 'email');
         $email = $claims->{$email_claim} ?? null;
-        $email_verified = $claims->email_verified ?? ($email_claim !== 'email');
+        $email_verified = $claims->email_verified ?? false;
 
         if (! is_string($email) || $email === '' || $email_verified !== true) {
             return null;
