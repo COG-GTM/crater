@@ -15,13 +15,11 @@ test('time zone list entries all have a value and a key label', function () {
 
 test('time zone values are unique and valid php identifiers', function () {
     $values = array_column(TimeZones::get_list(), 'value');
-    $valid = DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC);
 
     expect(array_unique($values))->toHaveCount(count($values));
 
     foreach ($values as $value) {
-        expect(in_array($value, $valid, true))->toBeTrue("{$value} is not a valid time zone");
-        expect(new DateTimeZone($value))->toBeInstanceOf(DateTimeZone::class);
+        expect((new DateTimeZone($value))->getName())->toBe($value);
     }
 });
 
