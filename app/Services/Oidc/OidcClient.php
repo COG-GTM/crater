@@ -3,6 +3,8 @@
 namespace Crater\Services\Oidc;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Jumbojett\OpenIDConnectClient;
 use Jumbojett\OpenIDConnectClientException;
 
@@ -20,7 +22,7 @@ class OidcClient extends OpenIDConnectClient
     {
         $header = $this->decodeJWT($jwt, 0);
 
-        if (! in_array($header->alg ?? null, static::ALLOWED_ALGORITHMS, true) || ! $this->verifyJWTSignature($jwt)) {
+        if (! in_array($header->alg ?? null, static::ALLOWED_ALGORITHMS, true) || ! $this->verifySignatureWithKeyRefresh($jwt)) {
             return null;
         }
 
@@ -42,7 +44,27 @@ class OidcClient extends OpenIDConnectClient
     }
 
     /**
-     * Cache discovery and JWKS documents so each API request does not hit the provider.
+     * On an unknown signing key, refetch the JWKS (at most once a minute) so
+     * rotated provider keys work without waiting for the cache to expire.
+     */
+    protected function verifySignatureWithKeyRefresh(string $jwt): bool
+    {
+        try {
+            return $this->verifyJWTSignature($jwt);
+        } catch (OpenIDConnectClientException $e) {
+            if (! Str::startsWith($e->getMessage(), 'Unable to find a key') || ! Cache::add('oidc.jwks_refreshed', true, 60)) {
+                throw $e;
+            }
+
+            Cache::forget('oidc.'.sha1($this->getProviderConfigValue('jwks_uri')));
+
+            return $this->verifyJWTSignature($jwt);
+        }
+    }
+
+    /**
+     * Fetch discovery and JWKS documents over https only (redirects included)
+     * and cache them so each API request does not hit the provider.
      */
     protected function fetchURL(string $url, string $post_body = null, array $headers = [])
     {
@@ -51,21 +73,28 @@ class OidcClient extends OpenIDConnectClient
         }
 
         if ($post_body !== null) {
-            return parent::fetchURL($url, $post_body, $headers);
+            throw new OpenIDConnectClientException('OIDC token endpoint requests are not supported');
         }
 
         $key = 'oidc.'.sha1($url);
 
         if ($cached = Cache::get($key)) {
+            $this->responseCode = 200;
+
             return $cached;
         }
 
-        $response = parent::fetchURL($url, $post_body, $headers);
+        $response = Http::timeout((int) config('oidc.timeout', 5))
+            ->withOptions(['allow_redirects' => ['max' => 3, 'protocols' => ['https']]])
+            ->get($url);
 
-        if (is_string($response) && $this->getResponseCode() === 200) {
-            Cache::put($key, $response, config('oidc.cache_ttl', 3600));
+        $this->responseCode = $response->status();
+        $body = $response->body();
+
+        if ($response->ok() && is_object(json_decode($body))) {
+            Cache::put($key, $body, config('oidc.cache_ttl', 3600));
         }
 
-        return $response;
+        return $body;
     }
 }

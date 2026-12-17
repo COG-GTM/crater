@@ -4,6 +4,7 @@ use Crater\Models\User;
 use Crater\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use function Pest\Laravel\getJson;
 use phpseclib3\Crypt\RSA;
 
@@ -103,4 +104,37 @@ test('rejects a token signed by an unknown key', function () {
 test('rejects HTTP Basic credentials', function () {
     getJson('/api/v1/bootstrap', ['Authorization' => 'Basic '.base64_encode(User::find(1)->email.':crater@123')])
         ->assertUnauthorized();
+});
+
+test('refetches the JWKS when the provider rotates its signing key', function () {
+    $this->oidcKey = RSA::createKey(2048);
+    $jwk = json_decode($this->oidcKey->getPublicKey()->toString('JWK'), true)['keys'][0];
+    $jwk += ['kid' => 'rotated-key', 'use' => 'sig', 'alg' => 'RS256'];
+
+    Http::fake(['https://idp.example.test/jwks' => Http::response(['keys' => [$jwk]])]);
+
+    getJson('/api/v1/bootstrap', ['Authorization' => 'Bearer '.oidc_token(oidc_claims(), ['kid' => 'rotated-key'])])
+        ->assertOk()
+        ->assertJsonPath('current_user.email', User::find(1)->email);
+});
+
+test('does not cache a malformed JWKS response', function () {
+    $key = 'oidc.'.sha1('https://idp.example.test/jwks');
+    Cache::forget($key);
+
+    Http::fake(['https://idp.example.test/jwks' => Http::response('<html>maintenance</html>')]);
+
+    getJson('/api/v1/bootstrap', ['Authorization' => 'Bearer '.oidc_token(oidc_claims())])
+        ->assertUnauthorized();
+
+    expect(Cache::has($key))->toBeFalse();
+});
+
+test('rejects a custom email claim without email_verified', function () {
+    config(['oidc.email_claim' => 'preferred_username']);
+
+    getJson('/api/v1/bootstrap', ['Authorization' => 'Bearer '.oidc_token(oidc_claims([
+        'preferred_username' => User::find(1)->email,
+        'email_verified' => null,
+    ]))])->assertUnauthorized();
 });
