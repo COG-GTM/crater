@@ -8,30 +8,42 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.0']
+        php: ['8.1']
 
     name: PHP ${{ matrix.php }}
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
     - name: Install dependencies
       uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ matrix.php }}
         extensions: exif
+        coverage: pcov
+        ini-values: memory_limit=-1, pcov.directory=., pcov.exclude="~/(vendor|node_modules|storage|bootstrap)/~"
 
-    - name: Install PHP 7 dependencies
-      run: composer update --no-interaction --no-progress
-      if: "matrix.php < 8"
-
-    - name: Install PHP 8 dependencies
-      run: composer update --ignore-platform-req=php --no-interaction --no-progress
-      if: "matrix.php >= 8"
+    - name: Install PHP dependencies
+      run: composer install --no-interaction --no-progress
 
     - name: Check coding style
       run: ./vendor/bin/php-cs-fixer fix -v --dry-run --using-cache=no --config=.php-cs-fixer.dist.php
 
-    - name: Unit Tests
-      run: php ./vendor/bin/pest
+    - name: Unit Tests with coverage
+      run: php ./vendor/bin/pest --coverage --min=30 --coverage-clover=build/clover.xml
+
+    - name: Line coverage summary
+      if: always()
+      run: |
+        if [ -f build/clover.xml ]; then
+          php -r '$m = simplexml_load_file("build/clover.xml")->project->metrics; $c = (int) $m["coveredstatements"]; $s = (int) $m["statements"]; printf("Line coverage: %.2f%% (%d/%d)\n", 100 * $c / $s, $c, $s);' | tee -a "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Upload coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-php-${{ matrix.php }}
+        path: build/clover.xml
+        if-no-files-found: ignore
