@@ -12,6 +12,8 @@ class OidcClient extends OpenIDConnectClient
 {
     public const ALLOWED_ALGORITHMS = ['RS256', 'RS384', 'RS512', 'PS256', 'PS512'];
 
+    protected bool $bypassCache = false;
+
     /**
      * Validate an access token issued by the provider and return its claims.
      *
@@ -45,7 +47,8 @@ class OidcClient extends OpenIDConnectClient
 
     /**
      * On an unknown signing key, refetch the JWKS (at most once a minute) so
-     * rotated provider keys work without waiting for the cache to expire.
+     * rotated provider keys work without waiting for the cache to expire. The
+     * cached keys are only replaced when the refetch succeeds.
      */
     protected function verifySignatureWithKeyRefresh(string $jwt): bool
     {
@@ -56,9 +59,13 @@ class OidcClient extends OpenIDConnectClient
                 throw $e;
             }
 
-            Cache::forget('oidc.'.sha1($this->getProviderConfigValue('jwks_uri')));
+            $this->bypassCache = true;
 
-            return $this->verifyJWTSignature($jwt);
+            try {
+                return $this->verifyJWTSignature($jwt);
+            } finally {
+                $this->bypassCache = false;
+            }
         }
     }
 
@@ -78,7 +85,7 @@ class OidcClient extends OpenIDConnectClient
 
         $key = 'oidc.'.sha1($url);
 
-        if ($cached = Cache::get($key)) {
+        if (! $this->bypassCache && $cached = Cache::get($key)) {
             $this->responseCode = 200;
 
             return $cached;

@@ -118,6 +118,21 @@ test('refetches the JWKS when the provider rotates its signing key', function ()
         ->assertJsonPath('current_user.email', User::find(1)->email);
 });
 
+test('keeps the cached signing keys when a JWKS refresh fails', function () {
+    $key = $this->oidcKey;
+    $this->oidcKey = RSA::createKey(2048);
+
+    Http::fake(['https://idp.example.test/jwks' => Http::response('unavailable', 503)]);
+
+    getJson('/api/v1/bootstrap', ['Authorization' => 'Bearer '.oidc_token(oidc_claims(), ['kid' => 'unknown-key'])])
+        ->assertUnauthorized();
+
+    $this->oidcKey = $key;
+
+    getJson('/api/v1/bootstrap', ['Authorization' => 'Bearer '.oidc_token(oidc_claims())])
+        ->assertOk();
+});
+
 test('does not cache a malformed JWKS response', function () {
     $key = 'oidc.'.sha1('https://idp.example.test/jwks');
     Cache::forget($key);
