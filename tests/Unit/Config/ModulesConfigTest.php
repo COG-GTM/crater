@@ -7,7 +7,7 @@ test('modules are loaded from the Modules namespace and directory', function () 
     expect(config('modules.paths.migration'))->toBe(base_path('database/migrations'));
 });
 
-test('module stubs only replace placeholders for declared stub files', function () {
+test('module stubs are disabled and replacements list upper snake case placeholders', function () {
     $files = config('modules.stubs.files');
     $replacements = config('modules.stubs.replacements');
 
