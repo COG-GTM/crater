@@ -216,7 +216,7 @@ class FileAdder
             /** @var Media $media */
             $media = new $mediaClass();
             $media->collection_name = $collectionName;
-            $media->name = pathinfo($sanitizedFileName, PATHINFO_FILENAME);
+            $media->name = pathinfo($this->fileName, PATHINFO_FILENAME);
             $media->file_name = $sanitizedFileName;
             $media->mime_type = mime_content_type($this->pathToFile) ?: null;
             $media->disk = $targetDisk;
