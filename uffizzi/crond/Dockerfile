@@ -1,4 +1,4 @@
-FROM php:8.1-fpm as build
+FROM php:8.3-fpm as build
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -48,7 +48,7 @@ RUN composer config --no-plugins allow-plugins.pestphp/pest-plugin true && \
     php artisan storage:link || true && \
     php artisan key:generate
 
-FROM php:8.1-fpm-alpine
+FROM php:8.3-fpm-alpine
 
 RUN docker-php-ext-install pdo pdo_mysql bcmath
 

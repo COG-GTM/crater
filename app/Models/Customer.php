@@ -8,6 +8,7 @@ use Crater\Traits\HasCustomFieldsTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\HasApiTokens;
 use Silber\Bouncer\Database\HasRolesAndAbilities;
 use Spatie\MediaLibrary\HasMedia;
@@ -54,7 +55,7 @@ class Customer extends Authenticatable implements HasMedia
     public function setPasswordAttribute($value)
     {
         if ($value != null) {
-            $this->attributes['password'] = bcrypt($value);
+            $this->attributes['password'] = (Hash::isHashed($value) && ! Hash::needsRehash($value)) ? $value : bcrypt($value);
         }
     }
 

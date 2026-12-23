@@ -17,7 +17,7 @@ return [
     /*
     * Minimum php version.
     */
-    'min_php_version' => '7.4.0',
+    'min_php_version' => '8.3.0',
 
     /*
     * Minimum mysql version.
@@ -41,7 +41,7 @@ return [
     * Minimum sqlite version.
     */
 
-    'min_sqlite_version' => '3.24.0',
+    'min_sqlite_version' => '3.26.0',
 
     /*
     * Marketplace url.

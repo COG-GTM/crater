@@ -8,7 +8,7 @@ return [
          * The name of this application. You can use this name to monitor
          * the backups.
          */
-        'name' => env('APP_NAME', 'laravel-backup'),
+        'name' => preg_replace('/[^a-zA-Z0-9.]/', '-', (string) env('APP_NAME', 'laravel-backup')),
 
         'source' => [
 
@@ -41,6 +41,13 @@ return [
                  * Determines if it should avoid unreadable folders.
                  */
                 'ignore_unreadable_directories' => false,
+
+                /*
+                 * This path is used to make directories in resulting zip-file relative
+                 * Set to `null` to include complete absolute path
+                 * Example: base_path()
+                 */
+                'relative_path' => null,
             ],
 
             /*
@@ -91,7 +98,16 @@ return [
          */
         'database_dump_compressor' => null,
 
+        'database_dump_file_timestamp_format' => null,
+
+        'database_dump_filename_base' => 'database',
+
+        'database_dump_file_extension' => '',
+
         'destination' => [
+            'compression_method' => class_exists(ZipArchive::class) ? ZipArchive::CM_DEFAULT : -1,
+
+            'compression_level' => 9,
 
             /*
              * The filename prefix used for the backup zip file.
@@ -104,12 +120,22 @@ return [
             'disks' => [
                 'local',
             ],
+
+            'continue_on_failure' => false,
         ],
 
         /*
          * The directory where the temporary files will be stored.
          */
         'temporary_directory' => storage_path('app/backup-temp'),
+
+        'password' => env('BACKUP_ARCHIVE_PASSWORD'),
+
+        'encryption' => 'default',
+
+        'tries' => 1,
+
+        'retry_delay' => 0,
     ],
 
     /*
@@ -122,12 +148,12 @@ return [
     'notifications' => [
 
         'notifications' => [
-            \Spatie\Backup\Notifications\Notifications\BackupHasFailed::class => [],
-            \Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFound::class => [],
-            \Spatie\Backup\Notifications\Notifications\CleanupHasFailed::class => [],
-            \Spatie\Backup\Notifications\Notifications\BackupWasSuccessful::class => [],
-            \Spatie\Backup\Notifications\Notifications\HealthyBackupWasFound::class => [],
-            \Spatie\Backup\Notifications\Notifications\CleanupWasSuccessful::class => [],
+            \Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification::class => [],
+            \Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFoundNotification::class => [],
+            \Spatie\Backup\Notifications\Notifications\CleanupHasFailedNotification::class => [],
+            \Spatie\Backup\Notifications\Notifications\BackupWasSuccessfulNotification::class => [],
+            \Spatie\Backup\Notifications\Notifications\HealthyBackupWasFoundNotification::class => [],
+            \Spatie\Backup\Notifications\Notifications\CleanupWasSuccessfulNotification::class => [],
         ],
 
         /*
@@ -158,6 +184,12 @@ return [
             'icon' => null,
 
         ],
+
+        'discord' => [
+            'webhook_url' => '',
+            'username' => '',
+            'avatar_url' => '',
+        ],
     ],
 
     /*
@@ -167,7 +199,7 @@ return [
      */
     'monitor_backups' => [
         [
-            'name' => env('APP_NAME', 'laravel-backup'),
+            'name' => preg_replace('/[^a-zA-Z0-9.]/', '-', (string) env('APP_NAME', 'laravel-backup')),
             'disks' => ['local'],
             'health_checks' => [
                 \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays::class => 1,
@@ -232,6 +264,10 @@ return [
              */
             'delete_oldest_backups_when_using_more_megabytes_than' => 5000,
         ],
+
+        'tries' => 1,
+
+        'retry_delay' => 0,
     ],
 
     'queue' => [

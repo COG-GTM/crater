@@ -15,8 +15,8 @@ class Transaction extends Model
         'id'
     ];
 
-    protected $dates = [
-        'transaction_date'
+    protected $casts = [
+        'transaction_date' => 'datetime',
     ];
 
     public const PENDING = 'PENDING';
@@ -64,7 +64,7 @@ class Transaction extends Model
         $linkexpiryDays = CompanySetting::getSetting('link_expiry_days', $this->company_id);
         $checkExpiryLinks = CompanySetting::getSetting('automatically_expire_public_links', $this->company_id);
 
-        $expiryDate = $this->updated_at->addDays($linkexpiryDays);
+        $expiryDate = $this->updated_at->addDays(is_numeric($linkexpiryDays) ? (int) $linkexpiryDays : 0);
 
         if ($checkExpiryLinks == 'YES' && $this->status == self::SUCCESS && Carbon::now()->format('Y-m-d') > $expiryDate->format('Y-m-d')) {
             return true;
