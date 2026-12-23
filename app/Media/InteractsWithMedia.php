@@ -22,7 +22,9 @@ trait InteractsWithMedia
 
     public function media(): MorphMany
     {
-        return $this->morphMany(config('media-library.media_model', Media::class), 'model');
+        return $this->morphMany(config('media-library.media_model', Media::class), 'model')
+            ->orderBy('order_column')
+            ->orderBy('id');
     }
 
     public function addMedia($file): FileAdder
@@ -50,11 +52,9 @@ trait InteractsWithMedia
 
     public function getMedia(string $collectionName = 'default'): Collection
     {
-        return $this->media()
+        return $this->media
             ->where('collection_name', $collectionName)
-            ->orderBy('order_column')
-            ->orderBy('id')
-            ->get();
+            ->values();
     }
 
     public function getFirstMedia(string $collectionName = 'default'): ?Media
