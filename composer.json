@@ -29,6 +29,8 @@
     "spatie/flysystem-dropbox": "^3.0",
     "spatie/laravel-backup": "^9.4",
     "spatie/laravel-medialibrary": "^11.0",
+    "symfony/http-client": "*",
+    "symfony/mailgun-mailer": "*",
     "vinkla/hashids": "^13.0"
   },
   "require-dev": {
