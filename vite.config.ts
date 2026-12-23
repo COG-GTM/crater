@@ -1,11 +1,39 @@
+import fs from 'fs'
 import path from 'path'
-import { defineConfig } from 'vite'
+import { defineConfig, Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
+
+function laravelHotFile(): Plugin {
+    const hotFile = path.resolve(__dirname, 'public/hot')
+    const cleanup = () => {
+        if (fs.existsSync(hotFile)) {
+            fs.rmSync(hotFile)
+        }
+    }
+
+    return {
+        name: 'laravel-hot-file',
+        configureServer(server) {
+            server.httpServer?.once('listening', () => {
+                const address = server.httpServer?.address()
+                if (address && typeof address === 'object') {
+                    const host = address.address === '::' || address.address === '0.0.0.0' ? 'localhost' : address.address
+                    const protocol = server.config.server.https ? 'https' : 'http'
+                    fs.writeFileSync(hotFile, `${protocol}://${host}:${address.port}`)
+                }
+            })
+
+            process.on('exit', cleanup)
+            process.on('SIGINT', () => { cleanup(); process.exit() })
+            process.on('SIGTERM', () => { cleanup(); process.exit() })
+        },
+    }
+}
 
 export default defineConfig(({ command }) => ({
     base: command === 'build' ? '/build/' : '',
     publicDir: 'resources/static',
-    plugins: [vue()],
+    plugins: [vue(), laravelHotFile()],
     build: {
         manifest: true,
         outDir: 'public/build',
