@@ -203,6 +203,7 @@ class FileAdder
 
             $sanitizedFileName = $this->defaultSanitizer($this->fileName);
             $targetDisk = $diskName !== '' ? $diskName : config('media-library.disk_name', 'public');
+            $disk = Storage::disk($targetDisk);
             $mediaClass = config('media-library.media_model', Media::class);
 
             /** @var Media $media */
@@ -222,8 +223,22 @@ class FileAdder
 
             $stream = fopen($this->pathToFile, 'rb');
 
+            if ($stream === false) {
+                $media->delete();
+
+                throw new FileCannotBeAdded("Unable to read file `{$this->pathToFile}`.");
+            }
+
             try {
-                Storage::disk($targetDisk)->put($media->getPathRelativeToRoot(), $stream);
+                $written = $disk->put($media->getPathRelativeToRoot(), $stream);
+
+                if ($written === false) {
+                    throw new FileCannotBeAdded("Unable to store file `{$sanitizedFileName}` on disk `{$targetDisk}`.");
+                }
+            } catch (\Throwable $e) {
+                $media->delete();
+
+                throw $e;
             } finally {
                 if (is_resource($stream)) {
                     fclose($stream);

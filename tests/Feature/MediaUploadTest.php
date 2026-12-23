@@ -123,3 +123,15 @@ test('deleting a model whose media references an unconfigured disk does not fail
     expect(Invoice::find($invoice->id))->toBeNull();
     expect(Media::where('model_id', $invoice->id)->count())->toEqual(0);
 });
+
+test('failed storage resolution does not leave an orphaned media record', function () {
+    $expense = Expense::factory()->create();
+
+    expect(function () use ($expense) {
+        $expense->addMediaFromBase64(samplePngBase64())
+            ->usingFileName('receipt.png')
+            ->toMediaCollection('receipts', 'unconfigured_disk');
+    })->toThrow(InvalidArgumentException::class);
+
+    expect($expense->fresh()->getFirstMedia('receipts'))->toBeNull();
+});
