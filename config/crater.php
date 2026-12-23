@@ -41,7 +41,7 @@ return [
     * Minimum sqlite version.
     */
 
-    'min_sqlite_version' => '3.24.0',
+    'min_sqlite_version' => '3.26.0',
 
     /*
     * Marketplace url.
