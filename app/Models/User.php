@@ -4,6 +4,8 @@ namespace Crater\Models;
 
 use Carbon\Carbon;
 use Crater\Http\Requests\UserRequest;
+use Crater\Media\HasMedia;
+use Crater\Media\InteractsWithMedia;
 use Crater\Notifications\MailResetPasswordNotification;
 use Crater\Traits\HasCustomFieldsTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,8 +15,6 @@ use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\HasApiTokens;
 use Silber\Bouncer\BouncerFacade;
 use Silber\Bouncer\Database\HasRolesAndAbilities;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 
 class User extends Authenticatable implements HasMedia
 {

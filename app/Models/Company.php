@@ -2,12 +2,12 @@
 
 namespace Crater\Models;
 
+use Crater\Media\HasMedia;
+use Crater\Media\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Silber\Bouncer\BouncerFacade;
 use Silber\Bouncer\Database\Role;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Company extends Model implements HasMedia
 {
