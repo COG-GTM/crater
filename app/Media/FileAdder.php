@@ -124,7 +124,7 @@ class FileAdder
 
         $allowedExtensions = $this->allowedExtensions();
 
-        if ($allowedExtensions === []) {
+        if ($allowedExtensions === null) {
             return;
         }
 
@@ -158,11 +158,17 @@ class FileAdder
     }
 
     /**
-     * @return array<int, string>
+     * @return array<int, string>|null
      */
-    protected function allowedExtensions(): array
+    protected function allowedExtensions(): ?array
     {
-        return $this->normalizeExtensions(config('media-library.allowed_extensions') ?? []);
+        $extensions = config('media-library.allowed_extensions');
+
+        if ($extensions === null) {
+            return null;
+        }
+
+        return $this->normalizeExtensions($extensions);
     }
 
     /**

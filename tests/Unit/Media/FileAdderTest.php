@@ -86,3 +86,11 @@ it('rejects files without an extension when an allowlist is configured', functio
 
     $adder->defaultSanitizer('Makefile');
 })->throws(FileNameNotAllowed::class);
+
+it('rejects all uploads when allowed_extensions is explicitly set to an empty array', function () {
+    config()->set('media-library.allowed_extensions', []);
+
+    $adder = app(FileAdder::class);
+
+    $adder->defaultSanitizer('photo.jpg');
+})->throws(FileNameNotAllowed::class);
