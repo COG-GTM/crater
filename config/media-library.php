@@ -38,6 +38,16 @@ return [
      */
     'media_model' => Media::class,
 
+    'remote' => [
+        /*
+         * Any extra headers that should be included when uploading media to
+         * a remote disk.
+         */
+        'extra_headers' => [
+            'CacheControl' => 'max-age=604800',
+        ],
+    ],
+
     /*
      * The class that contains the strategy for determining a media file's path.
      */

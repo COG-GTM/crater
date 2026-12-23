@@ -230,7 +230,11 @@ class FileAdder
             }
 
             try {
-                $written = $disk->put($media->getPathRelativeToRoot(), $stream);
+                $options = config("filesystems.disks.{$targetDisk}.driver") === 'local'
+                    ? []
+                    : config('media-library.remote.extra_headers', []);
+
+                $written = $disk->put($media->getPathRelativeToRoot(), $stream, $options);
 
                 if ($written === false) {
                     throw new FileCannotBeAdded("Unable to store file `{$sanitizedFileName}` on disk `{$targetDisk}`.");
