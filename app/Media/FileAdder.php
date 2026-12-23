@@ -231,7 +231,7 @@ class FileAdder
             $stream = fopen($this->pathToFile, 'rb');
 
             if ($stream === false) {
-                $media->delete();
+                Media::withoutEvents(fn () => $media->delete());
 
                 throw new FileCannotBeAdded("Unable to read file `{$this->pathToFile}`.");
             }
@@ -247,7 +247,7 @@ class FileAdder
                     throw new FileCannotBeAdded("Unable to store file `{$sanitizedFileName}` on disk `{$targetDisk}`.");
                 }
             } catch (\Throwable $e) {
-                $media->delete();
+                Media::withoutEvents(fn () => $media->delete());
 
                 throw $e;
             } finally {
