@@ -3,12 +3,12 @@
 namespace Crater\Models;
 
 use Carbon\Carbon;
+use Crater\Media\HasMedia;
+use Crater\Media\InteractsWithMedia;
 use Crater\Traits\HasCustomFieldsTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Expense extends Model implements HasMedia
 {
