@@ -38,7 +38,7 @@ function laravelHotFile(): Plugin {
 }
 
 export default defineConfig(({ command }) => ({
-    base: command === 'build' ? '/build/' : '',
+    base: command === 'build' ? `${(process.env.ASSET_URL || '').replace(/\/+$/, '')}/build/` : '',
     publicDir: 'resources/static',
     plugins: [vue(), laravelHotFile()],
     build: {
