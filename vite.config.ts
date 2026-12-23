@@ -13,19 +13,26 @@ function laravelHotFile(): Plugin {
 
     return {
         name: 'laravel-hot-file',
+        buildStart() {
+            cleanup()
+        },
         configureServer(server) {
             server.httpServer?.once('listening', () => {
                 const address = server.httpServer?.address()
                 if (address && typeof address === 'object') {
-                    const host = address.address === '::' || address.address === '0.0.0.0' ? 'localhost' : address.address
+                    const isWildcard = address.address === '::' || address.address === '0.0.0.0'
+                    const rawHost = isWildcard ? 'localhost' : address.address
+                    const host = rawHost.includes(':') ? `[${rawHost}]` : rawHost
                     const protocol = server.config.server.https ? 'https' : 'http'
                     fs.writeFileSync(hotFile, `${protocol}://${host}:${address.port}`)
                 }
             })
 
+            server.httpServer?.once('close', cleanup)
             process.on('exit', cleanup)
             process.on('SIGINT', () => { cleanup(); process.exit() })
             process.on('SIGTERM', () => { cleanup(); process.exit() })
+            process.on('SIGHUP', () => { cleanup(); process.exit() })
         },
     }
 }
