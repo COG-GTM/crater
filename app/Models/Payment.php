@@ -28,8 +28,6 @@ class Payment extends Model implements HasMedia
     public const PAYMENT_MODE_CREDIT_CARD = 'CREDIT_CARD';
     public const PAYMENT_MODE_BANK_TRANSFER = 'BANK_TRANSFER';
 
-    protected $dates = ['created_at', 'updated_at', 'payment_date'];
-
     protected $guarded = ['id'];
 
     protected $appends = [
@@ -40,7 +38,8 @@ class Payment extends Model implements HasMedia
 
     protected $casts = [
         'notes' => 'string',
-        'exchange_rate' => 'float'
+        'exchange_rate' => 'float',
+        'payment_date' => 'datetime',
     ];
 
     protected static function booted()

@@ -34,18 +34,13 @@ class Invoice extends Model implements HasMedia
     public const STATUS_PARTIALLY_PAID = 'PARTIALLY_PAID';
     public const STATUS_PAID = 'PAID';
 
-    protected $dates = [
-        'created_at',
-        'updated_at',
-        'deleted_at',
-        'invoice_date',
-        'due_date'
-    ];
-
     protected $casts = [
         'total' => 'integer',
         'tax' => 'integer',
         'sub_total' => 'integer',
+        'invoice_date' => 'datetime',
+        'due_date' => 'datetime',
+        'deleted_at' => 'datetime',
         'discount' => 'float',
         'discount_val' => 'integer',
         'exchange_rate' => 'float'

@@ -31,14 +31,6 @@ class Estimate extends Model implements HasMedia
     public const STATUS_ACCEPTED = 'ACCEPTED';
     public const STATUS_REJECTED = 'REJECTED';
 
-    protected $dates = [
-        'created_at',
-        'updated_at',
-        'deleted_at',
-        'estimate_date',
-        'expiry_date'
-    ];
-
     protected $appends = [
         'formattedExpiryDate',
         'formattedEstimateDate',
@@ -53,7 +45,10 @@ class Estimate extends Model implements HasMedia
         'sub_total' => 'integer',
         'discount' => 'float',
         'discount_val' => 'integer',
-        'exchange_rate' => 'float'
+        'exchange_rate' => 'float',
+        'estimate_date' => 'datetime',
+        'expiry_date' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     public function getEstimatePdfUrlAttribute()
