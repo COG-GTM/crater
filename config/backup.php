@@ -105,7 +105,7 @@ return [
         'database_dump_file_extension' => '',
 
         'destination' => [
-            'compression_method' => ZipArchive::CM_DEFAULT,
+            'compression_method' => class_exists(ZipArchive::class) ? ZipArchive::CM_DEFAULT : -1,
 
             'compression_level' => 9,
 
