@@ -13,7 +13,7 @@ return [
     |
     */
     'core' => [
-        'minPhpVersion' => '7.4.0',
+        'minPhpVersion' => '8.3.0',
     ],
     'final' => [
         'key' => true,
@@ -28,6 +28,8 @@ return [
             'JSON',
             'cURL',
             'zip',
+            'exif',
+            'fileinfo',
         ],
         'apache' => [
             'mod_rewrite',

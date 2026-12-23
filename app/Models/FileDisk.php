@@ -104,6 +104,7 @@ class FileDisk extends Model
         }
 
         config(['filesystems.disks.'.$prefix.$driver => $disks]);
+        \Illuminate\Support\Facades\Storage::forgetDisk($prefix.$driver);
     }
 
     public static function validateCredentials($credentials, $disk)
