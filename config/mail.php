@@ -73,6 +73,8 @@ return [
 
     'encryption' => env('MAIL_ENCRYPTION', 'tls'),
 
+    'scheme' => env('MAIL_SCHEME', strtolower((string) env('MAIL_ENCRYPTION', 'tls')) === 'ssl' ? 'smtps' : null),
+
     /*
     |--------------------------------------------------------------------------
     | SMTP Server Username
