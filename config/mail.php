@@ -75,6 +75,8 @@ return [
 
     'scheme' => env('MAIL_SCHEME', strtolower((string) env('MAIL_ENCRYPTION', 'tls')) === 'ssl' ? 'smtps' : null),
 
+    'require_tls' => strtolower((string) env('MAIL_ENCRYPTION', 'tls')) === 'tls',
+
     /*
     |--------------------------------------------------------------------------
     | SMTP Server Username
