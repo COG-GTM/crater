@@ -278,20 +278,28 @@ class EnvironmentManager
                 'MAIL_FROM_NAME="'.config('mail.from.name')."\"\n\n";
         }
 
+        $mailKey = str_contains((string) @file_get_contents($this->envPath), 'MAIL_MAILER=') ? 'MAIL_MAILER' : 'MAIL_DRIVER';
+        $currentDriver = config('mail.default');
+        $currentHost = config('mail.mailers.smtp.host');
+        $currentPort = config('mail.mailers.smtp.port');
+        $currentUsername = config('mail.mailers.smtp.username');
+        $currentPassword = config('mail.mailers.smtp.password');
+        $currentEncryption = config('mail.mailers.smtp.encryption');
+
+        $oldMailData =
+            $mailKey.'='.$currentDriver."\n".
+            'MAIL_HOST='.$currentHost."\n".
+            'MAIL_PORT='.$currentPort."\n".
+            'MAIL_USERNAME='.$currentUsername."\n".
+            'MAIL_PASSWORD='.$currentPassword."\n".
+            'MAIL_ENCRYPTION='.$currentEncryption."\n\n".
+            $mailFromCredential;
+
         switch ($request->mail_driver) {
             case 'smtp':
 
-                $oldMailData =
-                    'MAIL_DRIVER='.config('mail.driver')."\n".
-                    'MAIL_HOST='.config('mail.host')."\n".
-                    'MAIL_PORT='.config('mail.port')."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
-                    'MAIL_ENCRYPTION='.config('mail.encryption')."\n\n".
-                    $mailFromCredential;
-
                 $newMailData =
-                    'MAIL_DRIVER='.$request->mail_driver."\n".
+                    'MAIL_MAILER='.$request->mail_driver."\n".
                     'MAIL_HOST='.$request->mail_host."\n".
                     'MAIL_PORT='.$request->mail_port."\n".
                     'MAIL_USERNAME='.$request->mail_username."\n".
@@ -303,21 +311,12 @@ class EnvironmentManager
                 break;
 
             case 'mailgun':
-                $oldMailData =
-                    'MAIL_DRIVER='.config('mail.driver')."\n".
-                    'MAIL_HOST='.config('mail.host')."\n".
-                    'MAIL_PORT='.config('mail.port')."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
-                    'MAIL_ENCRYPTION='.config('mail.encryption')."\n\n".
-                    $mailFromCredential;
-
                 $newMailData =
-                    'MAIL_DRIVER='.$request->mail_driver."\n".
+                    'MAIL_MAILER='.$request->mail_driver."\n".
                     'MAIL_HOST='.$request->mail_host."\n".
                     'MAIL_PORT='.$request->mail_port."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
+                    'MAIL_USERNAME='.$currentUsername."\n".
+                    'MAIL_PASSWORD='.$currentPassword."\n".
                     'MAIL_ENCRYPTION='.$request->mail_encryption."\n\n".
                     'MAIL_FROM_ADDRESS='.$request->from_mail."\n".
                     'MAIL_FROM_NAME="'.$request->from_name."\"\n\n";
@@ -337,21 +336,12 @@ class EnvironmentManager
                 break;
 
             case 'ses':
-                $oldMailData =
-                    'MAIL_DRIVER='.config('mail.driver')."\n".
-                    'MAIL_HOST='.config('mail.host')."\n".
-                    'MAIL_PORT='.config('mail.port')."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
-                    'MAIL_ENCRYPTION='.config('mail.encryption')."\n\n".
-                    $mailFromCredential;
-
                 $newMailData =
-                    'MAIL_DRIVER='.$request->mail_driver."\n".
+                    'MAIL_MAILER='.$request->mail_driver."\n".
                     'MAIL_HOST='.$request->mail_host."\n".
                     'MAIL_PORT='.$request->mail_port."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
+                    'MAIL_USERNAME='.$currentUsername."\n".
+                    'MAIL_PASSWORD='.$currentPassword."\n".
                     'MAIL_ENCRYPTION='.$request->mail_encryption."\n\n".
                     'MAIL_FROM_ADDRESS='.$request->from_mail."\n".
                     'MAIL_FROM_NAME="'.$request->from_name."\"\n\n";
@@ -369,44 +359,26 @@ class EnvironmentManager
                 break;
 
             case 'mail':
-                $oldMailData =
-                    'MAIL_DRIVER='.config('mail.driver')."\n".
-                    'MAIL_HOST='.config('mail.host')."\n".
-                    'MAIL_PORT='.config('mail.port')."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
-                    'MAIL_ENCRYPTION='.config('mail.encryption')."\n\n".
-                    $mailFromCredential;
-
                 $newMailData =
-                    'MAIL_DRIVER='.$request->mail_driver."\n".
-                    'MAIL_HOST='.config('mail.host')."\n".
-                    'MAIL_PORT='.config('mail.port')."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
-                    'MAIL_ENCRYPTION='.config('mail.encryption')."\n\n".
+                    'MAIL_MAILER='.$request->mail_driver."\n".
+                    'MAIL_HOST='.$currentHost."\n".
+                    'MAIL_PORT='.$currentPort."\n".
+                    'MAIL_USERNAME='.$currentUsername."\n".
+                    'MAIL_PASSWORD='.$currentPassword."\n".
+                    'MAIL_ENCRYPTION='.$currentEncryption."\n\n".
                     'MAIL_FROM_ADDRESS='.$request->from_mail."\n".
                     'MAIL_FROM_NAME="'.$request->from_name."\"\n\n";
 
                 break;
 
             case 'sendmail':
-                $oldMailData =
-                    'MAIL_DRIVER='.config('mail.driver')."\n".
-                    'MAIL_HOST='.config('mail.host')."\n".
-                    'MAIL_PORT='.config('mail.port')."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
-                    'MAIL_ENCRYPTION='.config('mail.encryption')."\n\n".
-                    $mailFromCredential;
-
                 $newMailData =
-                    'MAIL_DRIVER='.$request->mail_driver."\n".
-                    'MAIL_HOST='.config('mail.host')."\n".
-                    'MAIL_PORT='.config('mail.port')."\n".
-                    'MAIL_USERNAME='.config('mail.username')."\n".
-                    'MAIL_PASSWORD='.config('mail.password')."\n".
-                    'MAIL_ENCRYPTION='.config('mail.encryption')."\n\n".
+                    'MAIL_MAILER='.$request->mail_driver."\n".
+                    'MAIL_HOST='.$currentHost."\n".
+                    'MAIL_PORT='.$currentPort."\n".
+                    'MAIL_USERNAME='.$currentUsername."\n".
+                    'MAIL_PASSWORD='.$currentPassword."\n".
+                    'MAIL_ENCRYPTION='.$currentEncryption."\n\n".
                     'MAIL_FROM_ADDRESS='.$request->from_mail."\n".
                     'MAIL_FROM_NAME="'.$request->from_name."\"\n\n";
 
@@ -518,7 +490,7 @@ class EnvironmentManager
                     'DO_SPACES_REGION='.$request->do_spaces_region."\n".
                     'DO_SPACES_BUCKET='.$request->do_spaces_bucket."\n".
                     'DO_SPACES_ENDPOINT='.$request->do_spaces_endpoint."\n";
-                    'DO_SPACES_ROOT='.$request->do_spaces_root."\n\n";
+                'DO_SPACES_ROOT='.$request->do_spaces_root."\n\n";
 
                 break;
 
