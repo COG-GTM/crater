@@ -18,6 +18,7 @@ return new class () extends Migration {
     {
         Schema::table('personal_access_tokens', function (Blueprint $table) {
             if (Schema::hasColumn('personal_access_tokens', 'expires_at')) {
+                $table->dropIndex(['expires_at']);
                 $table->dropColumn('expires_at');
             }
         });
