@@ -55,7 +55,7 @@ class Customer extends Authenticatable implements HasMedia
     public function setPasswordAttribute($value)
     {
         if ($value != null) {
-            $this->attributes['password'] = Hash::isHashed($value) ? $value : bcrypt($value);
+            $this->attributes['password'] = (Hash::isHashed($value) && ! Hash::needsRehash($value)) ? $value : bcrypt($value);
         }
     }
 
