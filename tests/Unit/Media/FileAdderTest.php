@@ -94,3 +94,18 @@ it('rejects all uploads when allowed_extensions is explicitly set to an empty ar
 
     $adder->defaultSanitizer('photo.jpg');
 })->throws(FileNameNotAllowed::class);
+
+it('cleans up base64 temporary files when FileAdder is destroyed before toMediaCollection', function () {
+    $adder = app(FileAdder::class);
+    $adder->setFileFromBase64('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+
+    $reflection = new ReflectionProperty($adder, 'pathToFile');
+    $reflection->setAccessible(true);
+    $tmpPath = $reflection->getValue($adder);
+
+    expect(is_file($tmpPath))->toBeTrue();
+
+    unset($adder);
+
+    expect(is_file($tmpPath))->toBeFalse();
+});

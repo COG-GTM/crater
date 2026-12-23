@@ -34,6 +34,13 @@ class FileAdder
 
     protected bool $isTempFile = false;
 
+    public function __destruct()
+    {
+        if ($this->isTempFile && is_file($this->pathToFile)) {
+            @unlink($this->pathToFile);
+        }
+    }
+
     public function setSubject(Model $subject): self
     {
         $this->subject = $subject;
