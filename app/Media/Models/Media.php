@@ -57,6 +57,10 @@ class Media extends Model
                 return;
             }
 
+            if (config("filesystems.disks.{$media->disk}") === null) {
+                return;
+            }
+
             $disk = Storage::disk($media->disk);
             $relativePath = $media->getPathRelativeToRoot();
 
